@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mıknatıs Ustası - 4. Sınıf Fen Bilimleri</title>
+
+<!-- Google Fonts: Quicksand -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&display=swap');
+
+:root {
+--paper-color: #fffdf0;
+--line-color: #a4b0be;
+--margin-line: #ff7675;
+--text-color: #2d3436;
+--primary-btn: #0984e3;
+--correct-color: #00b894;
+--wrong-color: #d63031;
+--accent: #6c5ce7;
+}
+
+* {
+box-sizing: border-box;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+
+body {
+margin: 0;
+padding: 0;
+font-family: 'Quicksand', sans-serif;
+background-color: #dfe6e9;
+min-height: 100vh;
+display: flex;
+justify-content: center;
+align-items: center;
+}
+
+/* Notebook Paper Effect */
+.game-container {
+background-color: var(--paper-color);
+background-image: 
+linear-gradient(90deg, transparent 39px, var(--margin-line) 40px, transparent 41px),
+linear-gradient(var(--line-color) 1px, transparent 1px);
+background-size: 100% 1.5em;
+width: 100%;
+max-width: 600px;
+min-height: 90vh;
+border-radius: 10px;
+box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+position: relative;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+padding: 20px 20px 20px 50px; /* Left padding for red margin line */
+}
+
+@media (max-width: 500px) {
+.game-container {
+padding: 15px 15px 15px 25px;
+background-image: linear-gradient(var(--line-color) 1px, transparent 1px); /* Remove margin line on small mobile */
+background-size: 100% 1.5em;
+min-height: 100vh;
+border-radius: 0;
+}
+}
+
+/* Header / HUD */
+.hud {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding-bottom: 15px;
+border-bottom: 2px dashed var(--line-color);
+margin-bottom: 20px;
+background: rgba(255, 253, 240, 0.9);
+}
+
+.score-box {
+font-size: 1.2rem;
+font-weight: 700;
+color: var(--accent);
+background: #fff;
+padding: 5px 15px;
+border-radius: 20px;
+border: 2px solid var(--accent);
+box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+}
+
+.hearts-container {
+font-size: 1.5rem;
+letter-spacing: 5px;
+}
+
+/* Question Area */
+.question-area {
+flex-grow: 1;
+display: flex;
+flex-direction: column;
+justify-content: center; /* İçeriği dikey ortala */
+padding-bottom: 20px; /* Alt kısımdan biraz boşluk */
+}
+
+.progress-text {
+font-size: 0.9rem;
+color: #636e72;
+margin-bottom: 10px;
+font-weight: 700;
+}
+
+.question-text {
+font-size: 1.4rem;
+font-weight: 700;
+color: var(--text-color);
+margin-bottom: 25px;
+line-height: 1.4;
+}
+
+/* Options */
+.options-grid {
+display: grid;
+grid-template-columns: 1fr;
+gap: 15px;
+}
+
+.option-btn {
+background: white;
+border: 2px solid var(--primary-btn);
+color: #2d3436; /* Yazılar siyah */
+padding: 15px;
+border-radius: 12px;
+font-family: 'Quicksand', sans-serif;
+font-size: 1.1rem;
+font-weight: 500; /* Biraz daha okunaklı olması için */
+cursor: pointer;
+transition: all 0.2s ease;
+text-align: left;
+position: relative;
+box-shadow: 0 4px 0 rgba(9, 132, 227, 0.2);
+display: flex; /* İçerik hizalaması için */
+align-items: center; /* Dikey ortala */
+}
+
+.option-btn:active {
+transform: translateY(2px);
+box-shadow: 0 2px 0 rgba(9, 132, 227, 0.2);
+}
+
+.option-btn:hover {
+background: #f0f8ff;
+}
+
+.option-letter {
+font-weight: 700;
+margin-right: 15px;
+display: flex;
+align-items: center;
+justify-content: center;
+width: 35px;
+height: 35px;
+border-radius: 50%;
+border: 2px solid rgba(0,0,0,0.1);
+flex-shrink: 0;
+color: #2d3436; /* Harf rengi siyah */
+}
+
+/* ABCD Renkleri */
+.badge-0 { background-color: #ff7675; } /* A - Kırmızımsı */
+.badge-1 { background-color: #74b9ff; } /* B - Mavi */
+.badge-2 { background-color: #ffeaa7; } /* C - Sarı */
+.badge-3 { background-color: #55efc4; } /* D - Yeşil */
+
+/* Modal / Feedback Overlay */
+.modal-overlay {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(255, 255, 255, 0.95);
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+z-index: 100;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.3s ease;
+text-align: center;
+padding: 20px;
+}
+
+.modal-overlay.active {
+opacity: 1;
+pointer-events: all;
+}
+
+.feedback-icon {
+font-size: 5rem;
+margin-bottom: 10px;
+animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.feedback-title {
+font-size: 2rem;
+font-weight: 700;
+margin-bottom: 10px;
+}
+
+.feedback-message {
+font-size: 1.2rem;
+color: #636e72;
+margin-bottom: 25px;
+max-width: 80%;
+}
+
+/* Animations */
+@keyframes popIn {
+0% { transform: scale(0); }
+100% { transform: scale(1); }
+}
+
+@keyframes shake {
+0%, 100% { transform: translateX(0); }
+25% { transform: translateX(-10px); }
+75% { transform: translateX(10px); }
+}
+
+.shake-anim {
+animation: shake 0.4s ease-in-out;
+}
+
+/* Screens */
+#start-screen, #game-screen, #end-screen {
+width: 100%;
+height: 100%;
+}
+
+#game-screen, #end-screen {
+display: none;
+}
+
+/* Start Screen Specifics */
+.start-content {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+height: 100%;
+text-align: center;
+}
+
+.game-title {
+font-size: 2.5rem;
+color: var(--accent);
+margin-bottom: 10px;
+text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+}
+
+.magnet-icon {
+font-size: 6rem;
+margin: 20px 0;
+transform: rotate(-45deg);
+display: inline-block;
+}
+
+.start-btn {
+background: var(--correct-color);
+color: white;
+font-size: 1.5rem;
+padding: 15px 40px;
+border: none;
+border-radius: 50px;
+font-family: 'Quicksand', sans-serif;
+font-weight: 700;
+cursor: pointer;
+box-shadow: 0 6px 0 #009476;
+margin-top: 30px;
+}
+
+.start-btn:active {
+transform: translateY(4px);
+box-shadow: 0 2px 0 #009476;
+}
+
+</style>
+</head>
+<body>
+
+<div class="game-container">
+
+<!-- START SCREEN -->
+<div id="start-screen">
+<div class="start-content">
+<div class="game-title">Mıknatıs Ustası</div>
+<p style="font-size: 1.2rem; color: #636e72;">4. Sınıf Fen Bilimleri</p>
+<div class="magnet-icon">🧲</div>
+<p>12 Soru • 4 Can</p>
+<button class="start-btn" onclick="startGame()">OYUNA BAŞLA</button>
+</div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen">
+<div class="hud">
+<div class="score-box">Puan: <span id="score">0</span></div>
+<div class="hearts-container" id="hearts">❤️❤️❤️❤️</div>
+</div>
+
+<div class="question-area">
+<div class="progress-text">Soru <span id="q-current">1</span> / 12</div>
+<div class="question-text" id="question-text">
+Soru buraya gelecek...
+</div>
+<div class="options-grid" id="options-container">
+<!-- Options injected by JS -->
+</div>
+</div>
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div id="feedback-modal" class="modal-overlay">
+<div class="feedback-icon" id="fb-icon">✅</div>
+<div class="feedback-title" id="fb-title" style="color: var(--correct-color);">Doğru!</div>
+<div class="feedback-message" id="fb-msg">Harika gidiyorsun.</div>
+</div>
+
+<!-- END SCREEN -->
+<div id="end-screen">
+<div class="start-content">
+<div class="feedback-icon" id="end-icon">🏆</div>
+<div class="game-title" id="end-title">Tebrikler!</div>
+<p style="font-size: 1.5rem; margin: 20px 0;">Toplam Puan: <strong id="final-score" style="color: var(--accent);">0</strong></p>
+<div id="star-rating" style="font-size: 2rem; margin-bottom: 20px;">⭐⭐⭐</div>
+<p id="end-msg">Mıknatıslar konusunu çok iyi biliyorsun!</p>
+<button class="start-btn" onclick="startGame()">TEKRAR OYNA</button>
+</div>
+</div>
+
+</div>
+
+<script>
+// Game Data: 12 Questions (F.4.3.2.1 & F.4.3.2.2)
+const questions = [
+{
+question: "Mıknatıslar aşağıdaki maddelerden hangisini çeker?",
+options: ["Plastik Top", "Demir Ataş", "Tahta Kalem", "Cam Bardak"],
+correct: 1 // Index of correct option (0-3)
+},
+{
+question: "Mıknatısın çekim gücünün en fazla olduğu uç kısımlarına ne ad verilir?",
+options: ["Kutup", "Merkez", "Kenar", "Gövde"],
+correct: 0
+},
+{
+question: "Bir mıknatısın Kuzey (N) ve Güney (S) olmak üzere kaç kutbu vardır?",
+options: ["1", "2", "3", "4"],
+correct: 1
+},
+{
+question: "Aşağıdaki mıknatıs çiftlerinden hangisi birbirini İTER?",
+options: ["N --- S", "S --- N", "N --- N", "Demir --- N"],
+correct: 2
+},
+{
+question: "Mıknatısın 'N' harfi ile gösterilen kutbu hangi yönü gösterir?",
+options: ["Güney", "Doğu", "Batı", "Kuzey"],
+correct: 3
+},
+{
+question: "Aşağıdaki maddelerden hangisi mıknatıs tarafından ÇEKİLMEZ?",
+options: ["Toplu iğne", "Çivi", "Silgi", "Nikel para"],
+correct: 2
+},
+{
+question: "Büyük bir mıknatıs ortadan ikiye bölünürse ne olur?",
+options: ["Mıknatıs özelliğini kaybeder", "Sadece N kutbu kalır", "İki yeni mıknatıs oluşur", "Plastiğe dönüşür"],
+correct: 2
+},
+{
+question: "Mıknatıslar aşağıdaki elektronik eşyalardan hangisine ZARAR verebilir?",
+options: ["Tahta masa", "Cep telefonu", "Plastik bardak", "Kağıt defter"],
+correct: 1
+},
+{
+question: "Aşağıdaki üçlü gruplardan hangisinin tamamı mıknatıs tarafından çekilir?",
+options: ["Demir - Nikel - Kobalt", "Demir - Bakır - Altın", "Tahta - Plastik - Cam", "Gümüş - Demir - Kağıt"],
+correct: 0
+},
+{
+question: "Pusulanın renkli ucu her zaman hangi yönü gösterir?",
+options: ["Güneyi", "Kuzeyi", "Doğuyu", "Batıyı"],
+correct: 1
+},
+{
+question: "Zıt kutuplar (N ve S) birbirine yaklaştırıldığında ne olur?",
+options: ["Birbirini iter", "Hiçbir şey olmaz", "Birbirini çeker", "Patlar"],
+correct: 2
+},
+{
+question: "Mıknatısın uyguladığı kuvvet aşağıdakilerden hangisidir?",
+options: ["Sürtünme kuvveti", "Temas gerektiren kuvvet", "Temas gerektirmeyen kuvvet", "Kas kuvveti"],
+correct: 2
+}
+];
+
+// Game State
+let currentQuestionIndex = 0;
+let score = 0;
+let lives = 4;
+let isGameOver = false;
+
+// DOM Elements
+const startScreen = document.getElementById('start-screen');
+const gameScreen = document.getElementById('game-screen');
+const endScreen = document.getElementById('end-screen');
+const questionText = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const scoreDisplay = document.getElementById('score');
+const heartsDisplay = document.getElementById('hearts');
+const qCurrentDisplay = document.getElementById('q-current');
+
+// Feedback Modal Elements
+const modal = document.getElementById('feedback-modal');
+const fbIcon = document.getElementById('fb-icon');
+const fbTitle = document.getElementById('fb-title');
+const fbMsg = document.getElementById('fb-msg');
+
+function startGame() {
+currentQuestionIndex = 0;
+score = 0;
+lives = 4;
+isGameOver = false;
+
+// Shuffle questions slightly for variety? (Optional, kept linear for now based on request logic)
+
+startScreen.style.display = 'none';
+endScreen.style.display = 'none';
+gameScreen.style.display = 'block';
+
+updateHUD();
+loadQuestion();
+}
+
+function updateHUD() {
+scoreDisplay.innerText = score;
+let heartString = "";
+for(let i=0; i<lives; i++) heartString += "❤️";
+heartsDisplay.innerText = heartString;
+
+// If 0 lives, force display empty or broken heart
+if(lives === 0) heartsDisplay.innerText = "💔";
+}
+
+function loadQuestion() {
+const currentQ = questions[currentQuestionIndex];
+qCurrentDisplay.innerText = currentQuestionIndex + 1;
+questionText.innerText = currentQ.question;
+
+optionsContainer.innerHTML = '';
+
+currentQ.options.forEach((opt, index) => {
+const btn = document.createElement('button');
+btn.className = 'option-btn';
+
+// Letters A, B, C, D
+const letters = ['A', 'B', 'C', 'D'];
+const badgeClass = `badge-${index}`; // Renk sınıfını belirle
+
+btn.innerHTML = `<span class="option-letter ${badgeClass}">${letters[index]}</span> ${opt}`;
+btn.onclick = () => checkAnswer(index);
+optionsContainer.appendChild(btn);
+});
+}
+
+function checkAnswer(selectedIndex) {
+const currentQ = questions[currentQuestionIndex];
+const isCorrect = selectedIndex === currentQ.correct;
+
+if (isCorrect) {
+score += 10;
+showFeedback(true, "");
+} else {
+score -= 5;
+lives--;
+updateHUD();
+// Find correct answer text to show
+const correctText = currentQ.options[currentQ.correct];
+showFeedback(false, `Doğru cevap: ${correctText}`);
+}
+}
+
+function showFeedback(isCorrect, message) {
+modal.classList.add('active');
+
+if (isCorrect) {
+fbIcon.innerText = "✅";
+fbTitle.innerText = "Doğru!";
+fbTitle.style.color = "var(--correct-color)";
+fbMsg.innerText = "Harikasın! +10 Puan";
+
+// Random encouraging messages
+const msgs = ["Süpersin!", "Aynen böyle devam!", "Fen bilimleri ustası!", "Harika gidiyorsun!"];
+fbMsg.innerText = msgs[Math.floor(Math.random() * msgs.length)] + " (+10 Puan)";
+
+} else {
+fbIcon.innerText = "❌";
+fbTitle.innerText = "Yanlış!";
+fbTitle.style.color = "var(--wrong-color)";
+fbMsg.innerHTML = message;
+
+// Check for Game Over immediately inside modal logic
+if (lives <= 0) {
+fbMsg.innerHTML += "<br><br><b>Oyun Bitti!</b>";
+}
+}
+
+// Otomatik geçiş için zamanlayıcı (2 saniye)
+setTimeout(nextQuestion, 2000);
+}
+
+function nextQuestion() {
+modal.classList.remove('active');
+
+if (lives <= 0) {
+endGame(false);
+return;
+}
+
+currentQuestionIndex++;
+
+if (currentQuestionIndex < questions.length) {
+updateHUD();
+loadQuestion();
+} else {
+endGame(true);
+}
+}
+
+function endGame(victory) {
+gameScreen.style.display = 'none';
+endScreen.style.display = 'block'; // Ensure block display for flex centering via CSS
+endScreen.querySelector('.start-content').style.display = 'flex'; // Re-apply flex to content
+
+const finalScoreEl = document.getElementById('final-score');
+const endTitle = document.getElementById('end-title');
+const endMsg = document.getElementById('end-msg');
+const endIcon = document.getElementById('end-icon');
+const starRating = document.getElementById('star-rating');
+
+finalScoreEl.innerText = score;
+
+if (victory) {
+endTitle.innerText = "Tebrikler!";
+endTitle.style.color = "var(--correct-color)";
+endIcon.innerText = "🏆";
+
+// Star Logic
+if (score >= 100) {
+starRating.innerText = "⭐⭐⭐";
+endMsg.innerText = "Mükemmel bir Mıknatıs Ustasısın!";
+} else if (score >= 60) {
+starRating.innerText = "⭐⭐";
+endMsg.innerText = "Gayet başarılısın!";
+} else {
+starRating.innerText = "⭐";
+endMsg.innerText = "Konuyu biraz daha tekrar edebilirsin.";
+}
+} else {
+endTitle.innerText = "Oyun Bitti";
+endTitle.style.color = "var(--wrong-color)";
+endIcon.innerText = "😔";
+starRating.innerText = "";
+endMsg.innerText = "Canların bitti. Tekrar dene!";
+}
+}
+
+</script>
+
+</body>
+</html>
